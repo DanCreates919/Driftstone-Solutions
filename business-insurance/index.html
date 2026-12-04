@@ -310,6 +310,22 @@ section{padding:88px 0}
 .prose a:hover{color:var(--sea)}
 .prose .callout{background:var(--white);border-left:3px solid var(--sea);padding:14px 18px;border-radius:0 12px 12px 0}
 .prose .disclaimer{font-size:14.5px;color:var(--stone);margin-top:28px}
+.post-list{display:grid;gap:16px;margin-top:32px}
+.post-list a{display:block;background:var(--white);border:1px solid rgba(20,72,74,.14);border-radius:14px;padding:22px 22px 18px;text-decoration:none;transition:border-color .2s,transform .2s}
+.post-list a:hover{border-color:var(--sea);transform:translateY(-2px)}
+.post-list time{display:block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--stone);margin-bottom:8px}
+.post-list strong{display:block;color:var(--pine);font-family:var(--display);font-weight:500;font-size:26px;line-height:1.2;margin-bottom:8px}
+.post-list span{display:block;color:#3A5254;font-size:15.5px;max-width:68ch}
+.empty-note{background:var(--white);border:1px solid rgba(20,72,74,.14);border-radius:18px;padding:32px 32px 28px;max-width:68ch;margin-top:28px}
+.empty-note h2{margin-top:0}
+.empty-note p{color:#3A5254;max-width:62ch}
+.empty-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:22px}
+.article-head{padding:28px 0 8px}
+.article-head h1{font-size:clamp(36px,5vw,56px);color:var(--pine);max-width:18ch;margin:12px 0 14px}
+.byline{font-size:14.5px;font-weight:600;color:var(--stone);margin:0 0 8px}
+.byline time{font-weight:600}
+.sources{margin-top:8px}
+.sources a{color:var(--pine);font-weight:600}
 .cov-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:36px}
 .cov-card{display:block;background:var(--white);border:1px solid rgba(20,72,74,.14);border-radius:14px;padding:26px 26px 24px;text-decoration:none;transition:border-color .2s,transform .2s}
 .cov-card:hover{border-color:var(--sea);transform:translateY(-3px)}
@@ -450,6 +466,7 @@ footer{background:var(--ink);color:rgba(246,244,236,.75);padding:60px 0 36px;fon
       <ul class="nav-links" id="navLinks">
         <li><a href="/business-insurance" aria-current="page">Business</a></li>
         <li><a href="/personal-insurance">Personal</a></li>
+        <li><a href="/blog">Blog</a></li>
         <li><a href="/#industries">Industries</a></li>
         <li><a href="/#why">Why independent</a></li>
         <li><a class="btn small" href="#quote">Get a quote</a></li>
@@ -757,6 +774,7 @@ footer{background:var(--ink);color:rgba(246,244,236,.75);padding:60px 0 36px;fon
         <ul>
           <li><a href="/business-insurance">Business insurance</a></li>
           <li><a href="/personal-insurance">Home, auto, and umbrella</a></li>
+          <li><a href="/blog">Articles</a></li>
           <li><a href="/business-insurance/carlsbad">Carlsbad and North County</a></li>
           <li><a href="/industries/assisted-living">Assisted living and senior care</a></li>
           <li><a href="/business-insurance/professional-liability">Professional liability</a></li>
