@@ -24,6 +24,7 @@ const FIELD_LABELS = [
   ['email', 'Email'],
   ['pref', 'Preferred contact'],
   ['page', 'Submitted from'],
+  ['audit', 'Coverage audit'],
 ];
 
 async function sendEmail(key, message) {
