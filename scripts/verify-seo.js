@@ -196,10 +196,85 @@ const mustLink = [
   '/industries/transportation',
   '/industries/assisted-living',
   '/personal-insurance',
+  '/blog',
 ];
 for (const href of mustLink) {
   if (!homeHtml.includes('href="' + href + '"')) errors.push('homepage missing link ' + href);
   if (!privacyHtml.includes('href="' + href + '"')) errors.push('privacy page missing link ' + href);
+}
+
+const { renderBlogPost } = require('./template');
+const posts = require('./content/posts');
+const plannedSlugs = [
+  'contractor-insurance-san-diego-county',
+  'home-auto-umbrella-california',
+  'professional-liability-insurance-california',
+  'rcfe-insurance-california-requirements',
+];
+const blogHtml = fs.readFileSync(path.join(root, 'blog', 'index.html'), 'utf8');
+if (!blogHtml.includes('Articles coming soon.') && !blogHtml.includes('class="post-list"')) {
+  errors.push('blog index needs a post list or the coming-soon state');
+}
+if (!/>Articles coming soon\.</.test(blogHtml) && posts.every((post) => post.draft)) {
+  errors.push('blog index should show Articles coming soon while every post is a draft');
+}
+if (!blogHtml.includes('href="/business-insurance"') || !blogHtml.includes('href="/personal-insurance"')) {
+  errors.push('blog index should link to business and personal insurance');
+}
+if (!blogHtml.includes('BreadcrumbList')) errors.push('blog index missing BreadcrumbList schema');
+if (!/"@type": "BlogPosting"|'@type': 'BlogPosting'/.test(blogHtml) && posts.some((post) => !post.draft)) {
+  errors.push('a published post is missing from consideration');
+}
+for (const slug of plannedSlugs) {
+  const post = posts.find((item) => item.slug === slug);
+  if (!post) errors.push('planned blog slug missing from scripts/content/posts.js: ' + slug);
+  if (post && post.draft) {
+    if (fs.existsSync(path.join(root, 'blog', slug))) errors.push('draft slug was built: ' + slug);
+    if (sitemap.includes('/blog/' + slug)) errors.push('draft slug is in the sitemap: ' + slug);
+  }
+}
+posts.filter((post) => post.draft).forEach((post) => {
+  if (fs.existsSync(path.join(root, 'blog', post.slug))) errors.push('draft built: ' + post.slug);
+  if (sitemap.includes('/blog/' + post.slug)) errors.push('draft in sitemap: ' + post.slug);
+});
+posts.filter((post) => !post.draft).forEach((post) => {
+  const file = path.join(root, 'blog', post.slug, 'index.html');
+  if (!fs.existsSync(file)) errors.push('published post missing file: ' + post.slug);
+  if (!sitemap.includes(SITE + '/blog/' + post.slug)) errors.push('sitemap missing published post: ' + post.slug);
+  if (fs.existsSync(file)) {
+    const postHtml = fs.readFileSync(file, 'utf8');
+    if (!postHtml.includes('BlogPosting')) errors.push(post.slug + ': missing BlogPosting schema');
+    if (!postHtml.includes('Zach Williams, CA Lic #4168429')) errors.push(post.slug + ': missing author line');
+    if (!postHtml.includes('id="sources"')) errors.push(post.slug + ': missing Sources section');
+    if (!postHtml.includes('href="/business-insurance#quote"')) errors.push(post.slug + ': missing quote CTA');
+  }
+});
+if (!sitemap.includes('<loc>' + SITE + '/blog</loc>')) errors.push('sitemap missing /blog');
+
+const sampleDescription = 'A fixture description used only by the SEO check to render the post template in memory. It is not a published article.';
+const sample = renderBlogPost({
+  slug: 'verify-sample',
+  title: 'Template check only',
+  description: sampleDescription,
+  date: '2026-12-04',
+  excerpt: 'Not published.',
+  sections: [{ h2: 'A section', html: '<p>Body copy for the template check.</p><h3>A detail</h3><p>More copy.</p>' }],
+  faqs: [{ q: 'Is this fixture published?', a: 'No. It is rendered in memory by verify-seo.js.' }],
+  sources: [{ title: 'California Department of Insurance', url: 'https://www.insurance.ca.gov/' }],
+}, []);
+if (!sample.includes('"@type": ["Article", "BlogPosting"]') && !sample.includes('BlogPosting')) {
+  errors.push('post template missing Article/BlogPosting schema');
+}
+['Zach Williams, CA Lic #4168429', 'id="sources"', 'href="/business-insurance#quote"', '442-359-5632', 'FAQPage', 'BreadcrumbList', 'Is this fixture published?', 'og:type" content="article"', 'rel="canonical" href="' + SITE + '/blog/verify-sample"'].forEach((needle) => {
+  if (!sample.includes(needle)) errors.push('post template missing: ' + needle);
+});
+const sampleH1 = sample.match(/<h1[\s>]/g) || [];
+if (sampleH1.length !== 1) errors.push('post template expected 1 h1, found ' + sampleH1.length);
+if (sampleDescription.length < 110 || sampleDescription.length > 170) {
+  errors.push('fixture description length drifted to ' + sampleDescription.length);
+}
+if (fs.existsSync(path.join(root, 'blog', 'verify-sample'))) {
+  errors.push('verify fixture was written to disk');
 }
 
 if (errors.length) {
